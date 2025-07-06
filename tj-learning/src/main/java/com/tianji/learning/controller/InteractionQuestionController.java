@@ -1,0 +1,61 @@
+package com.tianji.learning.controller;
+
+
+import com.tianji.common.domain.dto.PageDTO;
+import com.tianji.learning.domain.dto.QuestionFormDTO;
+import com.tianji.learning.domain.query.QuestionPageQuery;
+import com.tianji.learning.domain.vo.QuestionVO;
+import com.tianji.learning.service.IInteractionQuestionService;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import lombok.RequiredArgsConstructor;
+import org.checkerframework.checker.units.qual.A;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
+
+/**
+ * <p>
+ * 互动提问的问题表 前端控制器
+ * </p>
+ *
+ * @author 虎哥
+ * @since 2025-07-05
+ */
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/questions")
+public class InteractionQuestionController {
+
+    private final IInteractionQuestionService questionService;
+
+    @ApiOperation("新增提问")
+    @PostMapping
+    public void saveQuestion(@Valid @RequestBody QuestionFormDTO questionDTO){
+        questionService.saveQuestion(questionDTO);
+    }
+
+    @ApiOperation("修改回答")
+    @PutMapping("/{id}")
+    public void updateQuestion(@PathVariable Long id,@Valid @RequestBody QuestionFormDTO questionDTO){
+        questionService.updateQuestion(id,questionDTO);
+    }
+
+    @ApiOperation("分页查询互动问题")
+    @GetMapping("page")
+    public PageDTO<QuestionVO> queryQuestionPage(QuestionPageQuery query){
+        return questionService.queryQuestionPage(query);
+    }
+
+    @ApiOperation("根据id查询问题详情")
+    @GetMapping("/{id}")
+    public QuestionVO queryQuestionById(@ApiParam(value = "问题id", example = "1") @PathVariable("id") Long id){
+        return questionService.queryQuestionById(id);
+    }
+
+    @ApiOperation("删除回答")
+    @PutMapping("/{id}")
+    public boolean deleteQuestionById(@PathVariable Long id){
+        return questionService.deleteQuestionById(id);
+    }
+}
