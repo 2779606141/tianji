@@ -3,6 +3,7 @@ package com.tianji.learning.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.tianji.api.client.remark.RemarkClient;
 import com.tianji.api.client.user.UserClient;
 import com.tianji.api.dto.user.UserDTO;
 import com.tianji.common.domain.dto.PageDTO;
@@ -23,7 +24,9 @@ import com.tianji.learning.mapper.InteractionReplyMapper;
 import com.tianji.learning.service.IInteractionReplyService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import  com.tianji.api.constants.RedisConstants;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -42,6 +45,8 @@ public class InteractionReplyServiceImpl extends ServiceImpl<InteractionReplyMap
 
     private final InteractionQuestionMapper questionMapper;
     private final UserClient userClient;
+    private final RemarkClient remarkClient;
+    private final RedisTemplate<String, Object> redisTemplate;
 
     @Override
     public void addReply(ReplyDTO replyDTO) {
@@ -144,6 +149,11 @@ public class InteractionReplyServiceImpl extends ServiceImpl<InteractionReplyMap
             if (targetReply != null && !targetReply.getAnonymity() && targetUserDTO != null) {    // 目标回复非匿名才赋值
                 replyVO.setTargetUserName(targetUserDTO.getName()); // 目标用户昵称
             }
+            String key = RedisConstants.LIKES_BIZ_KEY_PREFIX + reply.getId();
+            Long likedTimes = redisTemplate.opsForSet().size(key);
+            if (likedTimes != null){
+                replyVO.setLikedTimes(likedTimes.intValue());
+            }
             replyVOS.add(replyVO);
         }
         // 返回结果
@@ -217,6 +227,12 @@ public class InteractionReplyServiceImpl extends ServiceImpl<InteractionReplyMap
             if (targetReply != null&& targetUserDTO != null) {
                 replyVO.setTargetUserName(targetUserDTO.getName()); // 目标用户昵称
             }
+            String key = RedisConstants.LIKES_BIZ_KEY_PREFIX + reply.getId();
+            Long likedTimes = redisTemplate.opsForSet().size(key);
+            if (likedTimes != null){
+                replyVO.setLikedTimes(likedTimes.intValue());
+            }
+            replyVOS.add(replyVO);
             replyVOS.add(replyVO);
         }
         // 返回结果
