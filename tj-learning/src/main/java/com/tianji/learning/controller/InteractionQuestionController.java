@@ -54,7 +54,7 @@ public class InteractionQuestionController {
     }
 
     @ApiOperation("删除回答")
-    @PutMapping("/{id}")
+    @DeleteMapping("/{id}")
     public boolean deleteQuestionById(@PathVariable Long id){
         return questionService.deleteQuestionById(id);
     }
