@@ -1,7 +1,6 @@
 package com.tianji.remark.task;
 
 import com.tianji.remark.service.ILikedRecordService;
-import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
