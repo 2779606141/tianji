@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.tianji.api.client.remark.RemarkClient;
 import com.tianji.api.client.user.UserClient;
 import com.tianji.api.dto.user.UserDTO;
+import com.tianji.common.autoconfigure.mq.RabbitMqHelper;
+import com.tianji.common.constants.MqConstants;
 import com.tianji.common.domain.dto.PageDTO;
 import com.tianji.common.exceptions.BadRequestException;
 import com.tianji.common.exceptions.BizIllegalException;
@@ -21,6 +23,7 @@ import com.tianji.learning.domain.vo.ReplyVO;
 import com.tianji.learning.enums.QuestionStatus;
 import com.tianji.learning.mapper.InteractionQuestionMapper;
 import com.tianji.learning.mapper.InteractionReplyMapper;
+import com.tianji.learning.mq.message.SignInMessage;
 import com.tianji.learning.service.IInteractionReplyService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -48,6 +51,7 @@ public class InteractionReplyServiceImpl extends ServiceImpl<InteractionReplyMap
     private final UserClient userClient;
     private final RemarkClient remarkClient;
     private final StringRedisTemplate redisTemplate;
+    private final RabbitMqHelper mqHelper;
 
     @Override
     public void addReply(ReplyDTO replyDTO) {
@@ -74,6 +78,10 @@ public class InteractionReplyServiceImpl extends ServiceImpl<InteractionReplyMap
         if (replyDTO.getIsStudent()) {
             question.setStatus(QuestionStatus.UN_CHECK);
         }
+        // 发送MQ消息，新增积分
+        mqHelper.send(MqConstants.Exchange.LEARNING_EXCHANGE,
+                MqConstants.Key.WRITE_REPLY,
+                SignInMessage.of(userId,5));    // 一个问题+5积分
         // 更新问题
         questionMapper.updateById(question);
     }
